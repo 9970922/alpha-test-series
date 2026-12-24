@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,7 +9,6 @@
 body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
 header{background:#172554;color:white;padding:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{font-size:22px;font-weight:bold}
-main{max-width:1300px;margin:18px auto;padding:0 12px;display:grid;grid-template-columns:1fr 300px;gap:15px}
 .panel{background:white;border:1px solid #dbe3ef;border-radius:10px;padding:18px}
 .tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
 button{border:0;border-radius:6px;padding:10px 12px;font-weight:bold;cursor:pointer}
@@ -30,50 +28,10 @@ button{border:0;border-radius:6px;padding:10px 12px;font-weight:bold;cursor:poin
 .answeredreview{background:#7c3aed!important;color:white;border:3px solid #16a34a}
 .current{outline:3px solid #93c5fd}
 .legend{font-size:12px;line-height:2;margin-bottom:12px}
-#result{display:none;max-width:1100px;margin:20px auto;padding:12px}
-.resultbox{background:white;border:1px solid #ddd;border-radius:10px;padding:20px;margin-bottom:14px}
-.score{font-size:42px;color:#2563eb;font-weight:bold}
-table{width:100%;border-collapse:collapse;background:white}
-td,th{padding:10px;border:1px solid #ddd;text-align:left}
-.reviewitem{padding:12px 0;border-bottom:1px solid #ddd}
-.correct{color:#15803d}.wrong{color:#dc2626}
+#result{display:none;max-width:700px;margin:40px auto;padding:16px}
+.resultbox{background:white;border:1px solid #4ade80;border-radius:14px;padding:35px 25px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.06)}
 #timer{font-weight:bold}
-@media(max-width:850px){main{grid-template-columns:1fr}.sidebar{order:-1}}
-/* MHT-CET exam layout */
-#exam {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 15px;
-  align-items: start;
-  max-width: 1400px;
-  margin: 18px auto;
-  padding: 0 12px;
-}
 
-#questionSection {
-  min-width: 0;
-}
-
-#questionPalette {
-  position: sticky;
-  top: 15px;
-  min-width: 0;
-}
-
-#questionPalette .palette {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-
-@media (max-width: 850px) {
-  #exam {
-    grid-template-columns: 1fr;
-  }
-
-  #questionPalette {
-    position: static;
-    order: -1;
-  }
-}
 /* MHT-CET style exam layout */
 #exam {
   display: grid;
@@ -84,13 +42,7 @@ td,th{padding:10px;border:1px solid #ddd;text-align:left}
   margin: 20px auto;
   padding: 15px;
 }
-
-/* Question area */
-#questionSection {
-  min-width: 0;
-}
-
-/* Right-side question palette */
+#questionSection { min-width: 0; }
 #questionPalette {
   position: sticky;
   top: 15px;
@@ -99,17 +51,11 @@ td,th{padding:10px;border:1px solid #ddd;text-align:left}
   border-radius: 10px;
   padding: 15px;
 }
-
-/* Mobile layout */
 @media (max-width: 768px) {
-  #exam {
-    grid-template-columns: 1fr;
-  }
-
-  #questionPalette {
-    position: static;
-  }
-}</style>
+  #exam { grid-template-columns: 1fr; }
+  #questionPalette { position: static; order: -1; }
+}
+</style>
 </head>
 <body>
 <header>
@@ -155,6 +101,12 @@ td,th{padding:10px;border:1px solid #ddd;text-align:left}
       <p><b>Question Format:</b> Four options (A, B, C, D)</p>
     </div>
 
+    <!-- जर URL किंवा localStorage मध्ये Registration ID नसेल तर फक्त हा बॉक्स दिसेल -->
+    <div id="regIdContainer" style="margin-top:18px;background:#eff6ff;padding:16px;border-radius:8px;border:1px solid #bfdbfe;">
+      <label for="regIdInput" style="font-weight:bold;display:block;margin-bottom:6px;">Registration ID (Sheet1 मधील तुमचा ID):</label>
+      <input type="text" id="regIdInput" placeholder="उदा. REG101" style="width:100%;padding:12px;border:1px solid #93c5fd;border-radius:6px;font-size:16px;">
+    </div>
+
     <h3>Instructions</h3>
     <ul style="line-height:1.9;">
       <li>Each question has four options.</li>
@@ -170,7 +122,6 @@ td,th{padding:10px;border:1px solid #ddd;text-align:left}
     </button>
   </div>
 </section>
-
 
 <main id="exam" style="display:none;">
   <section id="questionSection" class="panel">
@@ -225,74 +176,32 @@ td,th{padding:10px;border:1px solid #ddd;text-align:left}
   </aside>
 </main>
 
-<section class="panel">
-  <div class="tabs">
-    <button class="tab active" onclick="setFilter('All',this)">All</button>
-    <button class="tab" onclick="setFilter('Physics',this)">Physics</button>
-    <button class="tab" onclick="setFilter('Chemistry',this)">Chemistry</button>
-    <button class="tab" onclick="setFilter('Mathematics',this)">Mathematics</button>
-  </div>
-  <div id="meta"></div>
-  <div id="question" class="question"></div>
-  <div id="options"></div>
-  <div class="actions">
-    <div class="group">
-      <button class="gray" onclick="previous()">Previous</button>
-      <button class="gray" onclick="clearAnswer()">Clear Response</button>
-    </div>
-    <div class="group">
-      <button class="purple" onclick="markReview()">Mark for Review</button>
-      <button class="blue" onclick="next()">Save &amp; Next</button>
-    </div>
-  </div>
-</section>
-
-<aside class="panel sidebar">
-  <h3>Question Palette</h3>
-  <div class="legend">
-    🟩 Answered<br>🟥 Visited but not answered<br>
-    ⬜ Not visited<br>🟪 Marked for review<br>
-    🟪🟩 Answered and marked for review
-  </div>
-  <p id="counts"></p>
-  <div id="palette" class="palette"></div>
-  <button class="red" style="width:100%;margin-top:18px" onclick="submitTest()">Submit Test</button>
-  <p><small>Physics: 50 × 1 mark<br>Chemistry: 50 × 1 mark<br>Mathematics: 50 × 2 marks<br>Total: 200 marks</small></p>
-</aside>
-</main>
-
+<!-- विद्यार्थ्याला फक्त हाच मेसेज दिसेल (Marks/Percentile लपवले आहेत) -->
 <section id="result">
   <div class="resultbox">
-    <h1>Test Result</h1>
-    <p id="message"></p>
-    <div class="score"><span id="score">0</span> / 200</div>
-    <p id="percentage"></p>
-    <p><b>Alpha Batch Percentile:</b> <span id="percentile">Pending</span></p>
-    <small>हा सराव परीक्षेचा निकाल आहे. अधिकृत MHT-CET percentile नाही. Batch percentile मोजण्यासाठी अनेक विद्यार्थ्यांचे गुण Google Sheet मध्ये साठवणे आवश्यक आहे.</small>
+    <h1 style="color:#15803d;margin-bottom:10px;">✅ Test Submitted Successfully!</h1>
+    <p id="saveStatus" style="font-size:16px;color:#475569;">तुमचा निकाल सेव्ह होत आहे...</p>
+    <p style="font-size:19px;color:#1e293b;line-height:1.6;margin:20px 0;">
+      तुमची परीक्षा यशस्वीरित्या सबमिट झाली आहे.<br>
+      <strong>तुमचा Percentile लवकरच ग्रुपमध्ये माहिती पडेल.</strong>
+    </p>
+    <button class="blue" style="margin-top:15px;padding:12px 24px;font-size:16px;" onclick="location.href='index.html'">Return to Home</button>
   </div>
-  <div class="resultbox">
-    <p>Correct: <b id="correct"></b></p>
-    <p>Incorrect: <b id="wrong"></b></p>
-    <p>Unattempted: <b id="unattempted"></b></p>
-    <p>Time used: <b id="timeUsed"></b></p>
-  </div>
-  <div class="resultbox">
-    <h2>Subject-wise Result</h2>
-    <table><thead><tr><th>Subject</th><th>Correct</th><th>Wrong</th><th>Unattempted</th><th>Score</th><th>Max</th></tr></thead>
-    <tbody id="subjectRows"></tbody></table>
-  </div>
-  <div class="resultbox">
-    <h2>Answer Review</h2>
-    <div id="reviewResults"></div>
-  </div>
-  <button class="blue" onclick="location.href='index.html'">Return to Home</button>
-  <button class="gray" onclick="print()">Print Result</button>
 </section>
 
 <script>
-/* Original practice questions. Each question has 4 options.
-   Answers are stored in browser JavaScript, so this version is
-   suitable for practice but is NOT secure enough for a paid exam. */
+// इथे तुमची Google Apps Script ची Web App URL टाका
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxWUnBCddwG-LPRQot5HzL3igMLNRSyPZx7qbZ1THpC5Qi4mkrlBE0IugwR0b2Ca0OS3A/exec";
+
+// URL किंवा localStorage मधून Registration ID आपोआप घेणे
+const urlParams = new URLSearchParams(window.location.search);
+let studentRegId = urlParams.get("regId") || localStorage.getItem("regId") || "";
+
+window.addEventListener("DOMContentLoaded", () => {
+  if (studentRegId) {
+    document.getElementById("regIdInput").value = studentRegId;
+  }
+});
 
 const questions = [
 /* PHYSICS: 50 questions */
@@ -457,7 +366,6 @@ const answers=Array(questions.length).fill(null);
 const visited=Array(questions.length).fill(false);
 const marked=Array(questions.length).fill(false);
 visited[0]=true;
-const startTime=Date.now();
 let timerHandle;
 
 function fmt(s){let h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`:`${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`}
@@ -495,66 +403,89 @@ function next(){if(current<questions.length-1){current++;visited[current]=true;r
 function clearAnswer(){answers[current]=null;render()}
 function markReview(){marked[current]=true;if(current<questions.length-1){current++;visited[current]=true}render()}
 function submitTest(){if(finished)return;let n=answers.filter(x=>x===null).length;if(confirm(`Submit your test?\nAttempted: ${questions.length-n}\nUnattempted: ${n}`))finish()}
+
 function finish(){
- if(finished)return;finished=true;clearInterval(timerHandle);
- document.getElementById("exam").style.display="none";document.getElementById("result").style.display="block";
- let total=0,correct=0,wrong=0,un=0;
- const stats={Physics:{c:0,w:0,u:0,s:0,max:50},Chemistry:{c:0,w:0,u:0,s:0,max:50},Mathematics:{c:0,w:0,u:0,s:0,max:100}};
- questions.forEach((q,i)=>{
-  let marks=q[0]==="Mathematics"?2:1,st=stats[q[0]];
-  if(answers[i]===null){un++;st.u++}
-  else if(answers[i]===q[3]){correct++;total+=marks;st.c++;st.s+=marks}
-  else{wrong++;st.w++}
- });
- const pct=total/2;
- document.getElementById("score").textContent=total;
- document.getElementById("percentage").textContent=`Percentage: ${pct.toFixed(1)}% • Time used: ${fmt(180*60-timeLeft)}`;
- document.getElementById("correct").textContent=correct;
- document.getElementById("wrong").textContent=wrong;
- document.getElementById("unattempted").textContent=un;
- document.getElementById("timeUsed").textContent=fmt(180*60-timeLeft);
- document.getElementById("message").textContent=pct>=85?"Excellent performance! Keep practising.":pct>=70?"Very good effort. Review your mistakes to improve.":pct>=50?"Good start. Focus on topics where you lost marks.":pct>=30?"Keep practising and revise the key concepts.":"Use this result to identify topics to revise.";
- document.getElementById("subjectRows").innerHTML=Object.entries(stats).map(([s,x])=>`<tr><td>${s}</td><td>${x.c}</td><td>${x.w}</td><td>${x.u}</td><td>${x.s}</td><td>${x.max}</td></tr>`).join("")+`<tr><th>Total</th><th>${correct}</th><th>${wrong}</th><th>${un}</th><th>${total}</th><th>200</th></tr>`;
- document.getElementById("reviewResults").innerHTML=questions.map((q,i)=>{
-  let chosen=answers[i]===null?"Not attempted":String.fromCharCode(65+answers[i])+". "+q[2][answers[i]];
-  let right=String.fromCharCode(65+q[3])+". "+q[2][q[3]];
-  return `<div class="reviewitem"><b>Q${i+1} (${q[0]}): ${esc(q[1])}</b><p class="${answers[i]===q[3]?'correct':'wrong'}">Your answer: ${esc(chosen)}</p><p class="correct">Correct answer: ${esc(right)}</p><p>${esc(q[4])}</p></div>`;
- }).join("");
- document.getElementById("percentile").textContent="Pending — batch score data not connected";
+ if(finished) return;
+ finished = true;
+ clearInterval(timerHandle);
+
+ // Exam लपवा आणि फक्त Success मेसेज दाखवा
+ document.getElementById("exam").style.display = "none";
+ document.getElementById("result").style.display = "block";
  window.scrollTo(0,0);
+
+ // Marks आणि Percentage बॅकग्राउंडला मोजा (विद्यार्थ्याला दिसणार नाहीत)
+ let total = 0, correct = 0, wrong = 0, un = 0;
+ questions.forEach((q,i) => {
+   let marks = q[0] === "Mathematics" ? 2 : 1;
+   if(answers[i] === null){ un++; }
+   else if(answers[i] === q[3]){ correct++; total += marks; }
+   else { wrong++; }
+ });
+ const pct = (total / 2).toFixed(2); // एकूण 200 गुणांपैकी टक्केवारी
+
+ // Google Sheet मध्ये सेव्ह करण्यासाठी डेटा पाठवा
+ fetch(SCRIPT_URL, {
+   method: "POST",
+   body: JSON.stringify({
+     action: "saveResult",
+     regId: studentRegId,
+     correct: correct,
+     wrong: wrong,
+     unattempted: un,
+     marks: total,
+     percentage: pct,
+     percentile: "Pending" // Admin नंतर Sheet मध्ये कॅल्क्युलेट करेल
+   })
+ })
+ .then(res => res.json())
+ .then(data => {
+   if(data.status === "success"){
+     document.getElementById("saveStatus").textContent = "तुमची नोंद यशस्वीरित्या सेव्ह झाली आहे.";
+     document.getElementById("saveStatus").style.color = "#15803d";
+   } else {
+     document.getElementById("saveStatus").textContent = "सूचना: " + (data.message || "नोंद सेव्ह करताना अडचण आली.");
+     document.getElementById("saveStatus").style.color = "#dc2626";
+   }
+ })
+ .catch(err => {
+   document.getElementById("saveStatus").textContent = "नेटवर्क अडचण आल्यामुळे डेटा सेव्ह झाला नसेल. कृपया Admin शी संपर्क साधा.";
+   document.getElementById("saveStatus").style.color = "#dc2626";
+ });
 }
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
 function startTest(){
   if(testStarted || finished) return;
 
-  testStarted=true;
+  const inputId = document.getElementById("regIdInput").value.trim();
+  if(!inputId){
+    alert("कृपया परीक्षा सुरू करण्यापूर्वी तुमचा Registration ID टाका!");
+    return;
+  }
+  studentRegId = inputId;
+  localStorage.setItem("regId", studentRegId);
 
-  document.getElementById("instructions").style.display="none";
-  document.getElementById("exam").style.display="grid";
+  testStarted = true;
+  document.getElementById("instructions").style.display = "none";
+  document.getElementById("exam").style.display = "grid";
 
-  current=0;
-  visited[0]=true;
-  timeLeft=180*60;
-
-  document.getElementById("timer").textContent="Time Left: "+fmt(timeLeft);
+  current = 0;
+  visited[0] = true;
+  timeLeft = 180 * 60;
+  document.getElementById("timer").textContent = "Time Left: " + fmt(timeLeft);
 
   render();
 
-  timerHandle=setInterval(()=>{
+  timerHandle = setInterval(()=>{
     if(finished) return;
-
     timeLeft--;
-
-    document.getElementById("timer").textContent=
-      "Time Left: "+fmt(Math.max(0,timeLeft));
-
-    if(timeLeft<=0){
-      timeLeft=0;
-      document.getElementById("timer").textContent="Time Left: 00:00";
+    document.getElementById("timer").textContent = "Time Left: " + fmt(Math.max(0, timeLeft));
+    if(timeLeft <= 0){
+      timeLeft = 0;
+      document.getElementById("timer").textContent = "Time Left: 00:00";
       finish();
     }
-  },1000);
+  }, 1000);
 }
 
 window.addEventListener("beforeunload", e => {
