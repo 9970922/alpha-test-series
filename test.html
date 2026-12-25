@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
-header{background:#172554;color:white;padding:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{background:#172554;color:white;padding:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
 .brand{font-size:22px;font-weight:bold}
 .panel{background:white;border:1px solid #dbe3ef;border-radius:10px;padding:18px}
 .tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
@@ -20,17 +20,17 @@ button{border:0;border-radius:6px;padding:10px 12px;font-weight:bold;cursor:poin
 .option.selected{background:#eff6ff;border-color:#2563eb}
 .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:22px;border-top:1px solid #ddd;padding-top:15px}
 .group{display:flex;gap:7px;flex-wrap:wrap}
-.palette{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
-.pbtn{background:white;border:1px solid #cbd5e1}
-.answered{background:#16a34a!important;color:white}
-.notanswered{background:#dc2626!important;color:white}
-.review{background:#7c3aed!important;color:white;border-radius:12px 12px 5px 5px}
+.palette{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-height:360px;overflow-y:auto;padding:4px}
+.pbtn{background:white;border:1px solid #cbd5e1;padding:8px 4px;font-size:13px}
+.answered{background:#16a34a!important;color:white;border-color:#16a34a}
+.notanswered{background:#dc2626!important;color:white;border-color:#dc2626}
+.review{background:#7c3aed!important;color:white;border-radius:12px 12px 5px 5px;border-color:#7c3aed}
 .answeredreview{background:#7c3aed!important;color:white;border:3px solid #16a34a}
 .current{outline:3px solid #93c5fd}
 .legend{font-size:12px;line-height:2;margin-bottom:12px}
 #result{display:none;max-width:700px;margin:40px auto;padding:16px}
 .resultbox{background:white;border:1px solid #4ade80;border-radius:14px;padding:35px 25px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.06)}
-#timer{font-weight:bold}
+#timer{font-weight:bold;font-size:16px}
 
 /* MHT-CET style exam layout */
 #exam {
@@ -59,8 +59,10 @@ button{border:0;border-radius:6px;padding:10px 12px;font-weight:bold;cursor:poin
 </head>
 <body>
 <header>
-  <div><div class="brand">ALPHA TEST SERIES</div>
-  <small>MHT-CET PCM Practice Test</small></div>
+  <div>
+    <div class="brand">ALPHA TEST SERIES</div>
+    <small>MHT-CET PCM Practice Test</small>
+  </div>
   <div id="timer">Time Left: 180:00</div>
 </header>
 
@@ -101,10 +103,14 @@ button{border:0;border-radius:6px;padding:10px 12px;font-weight:bold;cursor:poin
       <p><b>Question Format:</b> Four options (A, B, C, D)</p>
     </div>
 
-    <!-- जर URL किंवा localStorage मध्ये Registration ID नसेल तर फक्त हा बॉक्स दिसेल -->
-    <div id="regIdContainer" style="margin-top:18px;background:#eff6ff;padding:16px;border-radius:8px;border:1px solid #bfdbfe;">
-      <label for="regIdInput" style="font-weight:bold;display:block;margin-bottom:6px;">Registration ID (Sheet1 मधील तुमचा ID):</label>
-      <input type="text" id="regIdInput" placeholder="उदा. REG101" style="width:100%;padding:12px;border:1px solid #93c5fd;border-radius:6px;font-size:16px;">
+    <div id="studentInfoContainer" style="margin-top:18px;background:#eff6ff;padding:16px;border-radius:8px;border:1px solid #bfdbfe;">
+      <label for="studentNameInput" style="font-weight:bold;display:block;margin-bottom:6px;">विद्यार्थ्याचे पूर्ण नाव (Full Name):</label>
+      <input type="text" id="studentNameInput" placeholder="उदा. राहुल पाटील" style="width:100%;padding:12px;border:1px solid #93c5fd;border-radius:6px;font-size:16px;margin-bottom:12px;">
+
+      <label for="studentMobileInput" style="font-weight:bold;display:block;margin-bottom:6px;">मोबाईल नंबर (Mobile Number - 10 अंक):</label>
+      <input type="tel" id="studentMobileInput" maxlength="10" placeholder="उदा. 9876543210" style="width:100%;padding:12px;border:1px solid #93c5fd;border-radius:6px;font-size:16px;">
+
+      <p id="infoError" style="color:#dc2626;font-size:13px;margin:8px 0 0;display:none;"></p>
     </div>
 
     <h3>Instructions</h3>
@@ -163,7 +169,7 @@ button{border:0;border-radius:6px;padding:10px 12px;font-weight:bold;cursor:poin
     <div id="palette" class="palette"></div>
 
     <button class="red" style="width:100%;margin-top:18px"
-      onclick="submitTest()">Submit Test</button>
+      onclick="confirmSubmit()">Submit Test</button>
 
     <p>
       <small>
@@ -180,7 +186,7 @@ button{border:0;border-radius:6px;padding:10px 12px;font-weight:bold;cursor:poin
 <section id="result">
   <div class="resultbox">
     <h1 style="color:#15803d;margin-bottom:10px;">✅ Test Submitted Successfully!</h1>
-    <p id="saveStatus" style="font-size:16px;color:#475569;">तुमचा निकाल सेव्ह होत आहे...</p>
+    <p id="saveStatus" style="font-size:16px;color:#475569;">तुमची माहिती सेव्ह होत आहे...</p>
     <p style="font-size:19px;color:#1e293b;line-height:1.6;margin:20px 0;">
       तुमची परीक्षा यशस्वीरित्या सबमिट झाली आहे.<br>
       <strong>तुमचा Percentile लवकरच ग्रुपमध्ये माहिती पडेल.</strong>
@@ -191,15 +197,19 @@ button{border:0;border-radius:6px;padding:10px 12px;font-weight:bold;cursor:poin
 
 <script>
 // इथे तुमची Google Apps Script ची Web App URL टाका
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxWUnBCddwG-LPRQot5HzL3igMLNRSyPZx7qbZ1THpC5Qi4mkrlBE0IugwR0b2Ca0OS3A/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyCBmdXL4G8iLBZduSoyzlv1JczlcEn8PFLhrVD4SEe53VWF7mAkFOt8_00OSuBf_9Dfw/exec";
 
-// URL किंवा localStorage मधून Registration ID आपोआप घेणे
+// URL किंवा localStorage मधून नाव आणि मोबाईल नंबर आपोआप घेणे
 const urlParams = new URLSearchParams(window.location.search);
-let studentRegId = urlParams.get("regId") || localStorage.getItem("regId") || "";
+let studentName = urlParams.get("name") || localStorage.getItem("studentName") || "";
+let studentMobile = urlParams.get("mobile") || localStorage.getItem("studentMobile") || "";
 
 window.addEventListener("DOMContentLoaded", () => {
-  if (studentRegId) {
-    document.getElementById("regIdInput").value = studentRegId;
+  if (studentName) {
+    document.getElementById("studentNameInput").value = studentName;
+  }
+  if (studentMobile) {
+    document.getElementById("studentMobileInput").value = studentMobile;
   }
 });
 
@@ -293,207 +303,341 @@ const questions = [
 ["Chemistry","Gas law relating pressure and volume at constant temperature:",["Charles' law","Boyle's law","Avogadro's law","Faraday's law"],1,"Boyle's law relates pressure and volume."],
 ["Chemistry","Reaction rate is change in concentration per:",["Unit time","Unit mass","Unit colour","Unit pressure"],0,"Rate is concentration change per unit time."],
 ["Chemistry","Unit of first-order rate constant:",["mol L⁻¹ s⁻¹","s⁻¹","L mol⁻¹ s⁻¹","mol² L⁻²"],1,"First-order rate constants have units of inverse time."],
-["Chemistry","A buffer solution resists changes in:",["Temperature only","pH","Volume only","Colour only"],1,"Buffers resist pH changes."],
-["Chemistry","Which is a strong acid in water?",["HCl","CH₃COOH","H₂CO₃","H₂S"],0,"HCl is a strong acid."],
-["Chemistry","Common name of CaO:",["Slaked lime","Quicklime","Limestone","Bleaching powder"],1,"Calcium oxide is quicklime."],
-["Chemistry","Haber process uses:",["Nitrogen and hydrogen","CO₂ and hydrogen","Oxygen and nitrogen","Chlorine and hydrogen"],0,"Ammonia is made from nitrogen and hydrogen."],
-["Chemistry","Which is an amphoteric oxide?",["Na₂O","Al₂O₃","SO₃","CO₂"],1,"Aluminium oxide reacts with acids and bases."],
-["Chemistry","Number of sigma bonds in ethane C₂H₆:",["5","6","7","8"],2,"Six C-H and one C-C sigma bond."],
-["Chemistry","Which is a primary alcohol?",["Propan-1-ol","Propan-2-ol","2-methylpropan-2-ol","None"],0,"The OH-bearing carbon is attached to one carbon."],
-["Chemistry","Monomer of PVC:",["Ethene","Vinyl chloride","Styrene","Tetrafluoroethene"],1,"PVC is formed from vinyl chloride."],
-["Chemistry","Which vitamin contains cobalt?",["Vitamin A","Vitamin B₁₂","Vitamin C","Vitamin D"],1,"Vitamin B₁₂ contains cobalt."],
-["Chemistry","Temporary hardness of water is mainly due to:",["Ca/Mg bicarbonates","Sodium chloride","Potassium nitrate","Silica"],0,"Calcium and magnesium bicarbonates cause temporary hardness."],
-["Chemistry","Which gas turns limewater milky?",["Hydrogen","Carbon dioxide","Oxygen","Nitrogen"],1,"CO₂ forms calcium carbonate in limewater."],
-["Chemistry","Molecular geometry of SF₆:",["Tetrahedral","Octahedral","Trigonal planar","Linear"],1,"SF₆ has octahedral geometry."],
-["Chemistry","Which is an intensive property?",["Mass","Volume","Temperature","Amount of substance"],2,"Temperature does not depend on sample size."],
+["Chemistry","A buffer solution resists changes in:",["Temperature","pH","Density","Volume"],1,"A buffer resists pH changes upon small acid/base addition."],
+["Chemistry","Which gas turns limewater milky?",["Oxygen","Carbon dioxide","Hydrogen","Nitrogen"],1,"CO₂ forms insoluble CaCO₃."],
+["Chemistry","Formula of quicklime:",["Ca(OH)₂","CaO","CaCO₃","CaCl₂"],1,"Quicklime is calcium oxide."],
+["Chemistry","Which orbital has spherical shape?",["s","p","d","f"],0,"s-orbitals are spherical."],
+["Chemistry","Number of sigma bonds in a double bond:",["0","1","2","3"],1,"A double bond has 1 sigma and 1 pi bond."],
+["Chemistry","Unit of molality:",["mol L⁻¹","mol kg⁻¹","g L⁻¹","kg L⁻¹"],1,"Molality is moles of solute per kg of solvent."],
+["Chemistry","Oxidation is defined as:",["Gain of electrons","Loss of electrons","Gain of hydrogen","Loss of oxygen"],1,"OIL RIG: Oxidation is loss of electrons."],
+["Chemistry","Which metal is liquid at room temperature?",["Sodium","Mercury","Copper","Zinc"],1,"Mercury is liquid at room temperature."],
+["Chemistry","Functional group of ketones:",["−CHO","−CO−","−COOH","−OH"],1,"Ketones contain a carbonyl group bonded to two carbons."],
+["Chemistry","Hardness of water is mainly due to salts of:",["Na and K","Ca and Mg","Fe and Cu","Ag and Au"],1,"Calcium and magnesium ions cause hardness."],
+["Chemistry","Chemical symbol of Potassium:",["P","Po","K","Pt"],2,"Potassium is denoted by K."],
+["Chemistry","Which acid is present in vinegar?",["Citric acid","Acetic acid","Tartaric acid","Oxalic acid"],1,"Vinegar contains acetic (ethanoic) acid."],
+["Chemistry","Maximum number of electrons in the L-shell (n=2):",["2","8","18","32"],1,"2n² = 2(4) = 8."],
+["Chemistry","Which type of solid is NaCl?",["Covalent","Ionic","Metallic","Molecular"],1,"NaCl is an ionic crystalline solid."],
 
-/* MATHEMATICS: 50 questions, 2 marks each */
-["Mathematics","If f(x)=2x+3, find f(4).",["8","11","12","14"],1,"f(4)=2×4+3=11."],
-["Mathematics","Roots of x²−5x+6=0:",["1 and 6","2 and 3","−2 and −3","−1 and −6"],1,"Factorise as (x−2)(x−3)=0."],
-["Mathematics","Derivative of x³:",["x²","2x","3x²","3x"],2,"Power rule gives 3x²."],
-["Mathematics","sin 30° equals:",["0","1/2","√3/2","1"],1,"sin 30°=1/2."],
-["Mathematics","cos 60° equals:",["0","1/2","√3/2","1"],1,"cos 60°=1/2."],
-["Mathematics","Determinant of [[1,2],[3,4]]:",["−2","2","10","−10"],0,"Determinant = 4−6 = −2."],
-["Mathematics","Distance between (0,0) and (3,4):",["3","4","5","7"],2,"Distance = √(9+16)=5."],
-["Mathematics","Slope of y=3x−2:",["−2","2","3","−3"],2,"The coefficient of x is the slope."],
-["Mathematics","Sum of first n positive integers:",["n²","n(n+1)/2","n(n−1)/2","2n+1"],1,"Use n(n+1)/2."],
-["Mathematics","Common ratio of 3,6,12,24,…:",["2","3","4","6"],0,"Each term is twice the preceding term."],
-["Mathematics","Integral of 2x dx:",["2x²+C","x²+C","2+C","x+C"],1,"The integral is x²+C."],
-["Mathematics","log₁₀ 1000 equals:",["1","2","3","10"],2,"10³=1000."],
-["Mathematics","Midpoint of (2,4) and (6,8):",["(4,6)","(8,12)","(2,2)","(3,4)"],0,"Average the x and y coordinates."],
-["Mathematics","If A={1,2,3}, B={3,4}, A∩B is:",["{1,2}","{3}","{1,2,3,4}","{4}"],1,"Intersection contains common elements."],
-["Mathematics","Permutations of 3 distinct objects:",["3","6","9","12"],1,"3!=6."],
-["Mathematics","Probability of a head on a fair coin toss:",["0","1/4","1/2","1"],2,"One of two equally likely outcomes is heads."],
-["Mathematics","tan 45° equals:",["0","1/2","1","√3"],2,"tan 45°=1."],
-["Mathematics","If vectors a and b are perpendicular, a·b is:",["1","−1","0","|a||b|"],2,"The cosine of 90° is zero."],
-["Mathematics","Magnitude of vector (3,4):",["3","4","5","7"],2,"Magnitude = √(9+16)=5."],
-["Mathematics","Solve 2x+5=13:",["2","3","4","5"],2,"2x=8, so x=4."],
-["Mathematics","Limit of sin x/x as x→0 in radians:",["0","1","−1","∞"],1,"This standard limit equals 1."],
-["Mathematics","Derivative of sin x:",["−sin x","cos x","−cos x","tan x"],1,"d(sin x)/dx=cos x."],
-["Mathematics","Derivative of eˣ:",["xeˣ","eˣ","ln x","1/x"],1,"The derivative of eˣ is eˣ."],
-["Mathematics","Integral of cos x dx:",["−sin x+C","sin x+C","cos x+C","−cos x+C"],1,"The integral is sin x+C."],
-["Mathematics","Equation of x-axis:",["x=0","y=0","x=y","y=1"],1,"Points on the x-axis have y=0."],
-["Mathematics","Centre of x²+y²=25:",["(5,5)","(0,5)","(0,0)","(−5,0)"],2,"The circle is centred at the origin."],
-["Mathematics","Radius of x²+y²=25:",["5","25","10","√5"],0,"Radius is √25=5."],
-["Mathematics","Discriminant of x²+4x+4=0:",["16","8","4","0"],3,"D=b²−4ac=16−16=0."],
-["Mathematics","For mutually exclusive events A and B, P(A∩B) is:",["1","P(A)+P(B)","0","Always P(A)P(B)"],2,"They cannot occur together."],
-["Mathematics","Mean of 2,4,6,8:",["4","5","6","20"],1,"Mean = 20/4=5."],
-["Mathematics","Sum of interior angles of a triangle:",["90°","180°","270°","360°"],1,"The angle sum is 180°."],
-["Mathematics","Value of 5!:",["25","60","100","120"],3,"5!=120."],
-["Mathematics","Ways to choose 2 objects from 4:",["4","6","8","12"],1,"⁴C₂=6."],
-["Mathematics","If log₂x=5, x is:",["10","16","25","32"],3,"x=2⁵=32."],
-["Mathematics","(a+b)² equals:",["a²+b²","a²+2ab+b²","a²−2ab+b²","2a+2b"],1,"Expand the square."],
-["Mathematics","Solution set of x²=9:",["{3}","{−3}","{−3,3}","{9}"],2,"Both 3 and −3 square to 9."],
-["Mathematics","Slope perpendicular to a line of slope 2:",["2","−2","1/2","−1/2"],3,"Perpendicular slopes multiply to −1."],
-["Mathematics","i² equals:",["1","−1","i","−i"],1,"By definition i²=−1."],
-["Mathematics","Modulus of 3+4i:",["1","5","7","25"],1,"√(3²+4²)=5."],
-["Mathematics","Determinant of an identity matrix of order 3:",["0","1","3","−1"],1,"An identity matrix has determinant 1."],
-["Mathematics","A matrix with 2 rows and 3 columns has order:",["3×2","2×3","2×2","3×3"],1,"Order is rows by columns."],
-["Mathematics","sin²x+cos²x equals:",["0","1","2","sin x"],1,"This is a standard identity."],
-["Mathematics","Period of sin x:",["π/2","π","2π","4π"],2,"Sine repeats every 2π radians."],
-["Mathematics","General solution of cos x=1:",["x=nπ","x=2nπ","x=(2n+1)π","x=π/2+nπ"],1,"Cosine is 1 at multiples of 2π."],
-["Mathematics","Maximum value of sin x:",["−1","0","1","2"],2,"The range of sine is [−1,1]."],
-["Mathematics","Area under y=1 from x=0 to x=4:",["1","2","4","8"],2,"Rectangle area is 1×4=4."],
-["Mathematics","Derivative of a constant:",["The constant","1","0","Always undefined"],2,"The derivative is zero."],
-["Mathematics","For y=x², tangent slope at x=3:",["3","6","9","12"],1,"dy/dx=2x, giving 6."],
-["Mathematics","Slope-intercept form of a straight line:",["x=my+c","y=mx+c","y=m/x+c","xy=c"],1,"The form is y=mx+c."],
-["Mathematics","Distance between parallel lines y=3 and y=8:",["3","5","8","11"],1,"Distance is |8−3|=5."]
+/* MATHEMATICS: 50 questions (2 marks each) */
+["Mathematics","Derivative of sin(x) with respect to x:",["−cos(x)","cos(x)","tan(x)","−sin(x)"],1,"d/dx(sin x) = cos x."],
+["Mathematics","Integral of 2x dx:",["x² + C","2x² + C","x + C","x³/3 + C"],0,"∫2x dx = x² + C."],
+["Mathematics","Value of sin²θ + cos²θ:",["0","1","2","−1"],1,"Fundamental trigonometric identity."],
+["Mathematics","Derivative of eˣ:",["x eˣ⁻¹","eˣ","ln(x)","1/eˣ"],1,"d/dx(eˣ) = eˣ."],
+["Mathematics","Value of log₁₀(100):",["1","2","10","100"],1,"10² = 100."],
+["Mathematics","Determinant of [[2, 3], [1, 4]]:",["5","8","11","−5"],0,"2×4 − 3×1 = 5."],
+["Mathematics","Slope of the line y = 3x + 7:",["7","3","−3","1/3"],1,"In y = mx + c, slope is m."],
+["Mathematics","If i = √(−1), then i² equals:",["1","−1","i","0"],1,"By definition, i² = −1."],
+["Mathematics","Value of 5! (5 factorial):",["24","60","120","720"],2,"5×4×3×2×1 = 120."],
+["Mathematics","Sum of angles in a triangle:",["90°","180°","270°","360°"],1,"Interior angles sum to 180°."],
+["Mathematics","If A = {1,2} and B = {2,3}, then A ∩ B is:",["{1,2,3}","{2}","{1}","{3}"],1,"Intersection contains common elements."],
+["Mathematics","Derivative of ln(x) for x > 0:",["x","1/x","eˣ","−1/x²"],1,"d/dx(ln x) = 1/x."],
+["Mathematics","Value of cos(0°):",["0","1","−1","1/2"],1,"cos(0°) = 1."],
+["Mathematics","Value of tan(45°):",["0","1","√3","1/√3"],1,"tan(45°) = 1."],
+["Mathematics","Limit of (sin x)/x as x → 0:",["0","1","∞","−1"],1,"Standard trigonometric limit."],
+["Mathematics","Distance between (0,0) and (3,4):",["5","7","1","25"],0,"√(3² + 4²) = 5."],
+["Mathematics","Midpoint of (2,4) and (6,8):",["(4,6)","(8,12)","(2,2)","(3,5)"],0,"Average of coordinates."],
+["Mathematics","Order of the matrix [[1,2,3],[4,5,6]]:",["3×2","2×3","2×2","3×3"],1,"2 rows and 3 columns."],
+["Mathematics","Probability of getting a head in one fair coin toss:",["0","1/4","1/2","1"],2,"1 favorable outcome out of 2."],
+["Mathematics","Sum of first 10 natural numbers:",["45","50","55","60"],2,"n(n+1)/2 = 10×11/2 = 55."],
+["Mathematics","Roots of x² − 5x + 6 = 0:",["1, 6","2, 3","−2, −3","−1, 6"],1,"(x−2)(x−3)=0."],
+["Mathematics","Value of C(5,2):",["5","10","20","25"],1,"5!/(2!3!) = 10."],
+["Mathematics","Value of P(4,2):",["6","12","16","24"],1,"4×3 = 12."],
+["Mathematics","Derivative of x³:",["x²","3x²","3x","x⁴/4"],1,"Power rule: n xⁿ⁻¹."],
+["Mathematics","Integral of cos(x) dx:",["sin(x) + C","−sin(x) + C","cos(x) + C","tan(x) + C"],0,"∫cos x dx = sin x + C."],
+["Mathematics","Equation of circle with center (0,0) and radius r:",["x + y = r","x² + y² = r²","x² − y² = r²","xy = r²"],1,"Standard form of circle equation."],
+["Mathematics","If two lines are perpendicular, product of their slopes is:",["1","0","−1","∞"],2,"m₁m₂ = −1."],
+["Mathematics","Number of sides of a hexagon:",["5","6","7","8"],1,"Hexagon has 6 sides."],
+["Mathematics","Value of sin(90°):",["0","1","−1","1/2"],1,"sin(90°) = 1."],
+["Mathematics","If f(x) = 2x + 3, then f(4) equals:",["8","10","11","14"],2,"2(4)+3 = 11."],
+["Mathematics","A matrix equal to its transpose is called:",["Skew-symmetric","Symmetric","Identity","Singular"],1,"Aᵀ = A defines a symmetric matrix."],
+["Mathematics","If det(A) = 0, matrix A is called:",["Identity","Non-singular","Singular","Diagonal"],2,"Zero determinant means singular."],
+["Mathematics","Dot product of two perpendicular vectors:",["1","−1","0","∞"],2,"cos(90°) = 0."],
+["Mathematics","Cross product of a vector with itself:",["1","0 vector","Unit vector","2A"],1,"sin(0°) = 0."],
+["Mathematics","Magnitude of vector 3i + 4j:",["5","7","12","25"],0,"√(3² + 4²) = 5."],
+["Mathematics","Derivative of a constant:",["1","0","x","c"],1,"Constant has zero rate of change."],
+["Mathematics","Integral of (1/x) dx:",["ln|x| + C","x²/2 + C","−1/x² + C","eˣ + C"],0,"Standard logarithm integral."],
+["Mathematics","Value of 2⁵:",["16","25","32","64"],2,"2×2×2×2×2 = 32."],
+["Mathematics","Area of a circle of radius r:",["2πr","πr²","πr","4πr²"],1,"Area = πr²."],
+["Mathematics","Circumference of a circle of radius r:",["πr²","2πr","πd²","4πr"],1,"Circumference = 2πr."],
+["Mathematics","If P(A) = 0.3, then P(A') is:",["0.3","0.6","0.7","1.3"],2,"1 − 0.3 = 0.7."],
+["Mathematics","Mean of 2, 4, 6, 8, 10:",["5","6","7","8"],1,"30 / 5 = 6."],
+["Mathematics","Median of 3, 7, 9, 12, 15:",["7","9","12","10"],1,"Middle value is 9."],
+["Mathematics","Next term of AP: 2, 5, 8, 11, ...:",["13","14","15","16"],1,"Common difference is 3."],
+["Mathematics","Next term of GP: 2, 6, 18, ...:",["36","54","48","72"],1,"Common ratio is 3."],
+["Mathematics","Value of √144:",["10","11","12","14"],2,"12×12 = 144."],
+["Mathematics","Degree of polynomial 4x³ + 2x² − x + 5:",["1","2","3","4"],2,"Highest power of x is 3."],
+["Mathematics","Solution of 2x − 6 = 0:",["2","3","4","6"],1,"2x = 6 ⇒ x = 3."],
+["Mathematics","Value of cos(60°):",["0","1/2","√3/2","1"],1,"cos(60°) = 1/2."],
+["Mathematics","Derivative of tan(x):",["sec(x)","sec²(x)","cot(x)","−cosec²(x)"],1,"d/dx(tan x) = sec²x."]
 ];
 
-let current=0,filter="All",timeLeft=180*60,finished=false;
-let testStarted=false;
-const answers=Array(questions.length).fill(null);
-const visited=Array(questions.length).fill(false);
-const marked=Array(questions.length).fill(false);
-visited[0]=true;
-let timerHandle;
+let currentFilter = "All";
+let filteredIndices = questions.map((_, i) => i);
+let currentPos = 0; // position inside filteredIndices
+let answers = new Array(questions.length).fill(null);
+let visited = new Array(questions.length).fill(false);
+let marked = new Array(questions.length).fill(false);
+let timerInterval = null;
+let timeLeft = 180 * 60; // 180 minutes in seconds
+let isSubmitted = false;
 
-function fmt(s){let h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`:`${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`}
-function status(i){if(marked[i]&&answers[i]!==null)return "answeredreview";if(marked[i])return "review";if(answers[i]!==null)return "answered";if(visited[i])return "notanswered";return ""}
-function render(){
- const q=questions[current];
- document.getElementById("meta").textContent=`Question ${current+1} of ${questions.length} • ${q[0]} • ${q[0]==="Mathematics"?2:1} mark(s)`;
- document.getElementById("question").textContent=`Q${current+1}. ${q[1]}`;
- const opts=document.getElementById("options");opts.innerHTML="";
- q[2].forEach((v,i)=>{
-   const label=document.createElement("label");label.className="option"+(answers[current]===i?" selected":"");
-   const radio=document.createElement("input");radio.type="radio";radio.name="answer";radio.checked=answers[current]===i;
-   radio.onchange=()=>{answers[current]=i;render();};
-   label.append(radio,document.createTextNode(" "+String.fromCharCode(65+i)+". "+v));opts.append(label);
- });
- renderPalette();counts();
-}
-function renderPalette(){
- const p=document.getElementById("palette");p.innerHTML="";
- questions.forEach((q,i)=>{
-  if(filter!=="All"&&q[0]!==filter)return;
-  const b=document.createElement("button");b.textContent=i+1;b.className="pbtn "+status(i)+(i===current?" current":"");
-  b.onclick=()=>{current=i;visited[i]=true;render()};p.append(b);
- });
-}
-function counts(){
- let a=answers.filter(x=>x!==null).length;
- let nv=visited.filter(x=>!x).length;
- let na=visited.filter((x,i)=>x&&answers[i]===null).length;
- document.getElementById("counts").textContent=`Answered: ${a} | Not answered: ${na} | Not visited: ${nv} | Review: ${marked.filter(Boolean).length}`;
-}
-function setFilter(f,button){filter=f;document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));button.classList.add("active");renderPalette();}
-function previous(){if(current>0){current--;visited[current]=true;render()}}
-function next(){if(current<questions.length-1){current++;visited[current]=true;render()}else alert("This is the last question. Click Submit Test when ready.")}
-function clearAnswer(){answers[current]=null;render()}
-function markReview(){marked[current]=true;if(current<questions.length-1){current++;visited[current]=true}render()}
-function submitTest(){if(finished)return;let n=answers.filter(x=>x===null).length;if(confirm(`Submit your test?\nAttempted: ${questions.length-n}\nUnattempted: ${n}`))finish()}
+function startTest() {
+  const nameVal = document.getElementById("studentNameInput").value.trim();
+  const mobileVal = document.getElementById("studentMobileInput").value.replace(/\D/g, "").trim();
+  const err = document.getElementById("infoError");
 
-function finish(){
- if(finished) return;
- finished = true;
- clearInterval(timerHandle);
-
- // Exam लपवा आणि फक्त Success मेसेज दाखवा
- document.getElementById("exam").style.display = "none";
- document.getElementById("result").style.display = "block";
- window.scrollTo(0,0);
-
- // Marks आणि Percentage बॅकग्राउंडला मोजा (विद्यार्थ्याला दिसणार नाहीत)
- let total = 0, correct = 0, wrong = 0, un = 0;
- questions.forEach((q,i) => {
-   let marks = q[0] === "Mathematics" ? 2 : 1;
-   if(answers[i] === null){ un++; }
-   else if(answers[i] === q[3]){ correct++; total += marks; }
-   else { wrong++; }
- });
- const pct = (total / 2).toFixed(2); // एकूण 200 गुणांपैकी टक्केवारी
-
- // Google Sheet मध्ये सेव्ह करण्यासाठी डेटा पाठवा
- fetch(SCRIPT_URL, {
-   method: "POST",
-   body: JSON.stringify({
-     action: "saveResult",
-     regId: studentRegId,
-     correct: correct,
-     wrong: wrong,
-     unattempted: un,
-     marks: total,
-     percentage: pct,
-     percentile: "Pending" // Admin नंतर Sheet मध्ये कॅल्क्युलेट करेल
-   })
- })
- .then(res => res.json())
- .then(data => {
-   if(data.status === "success"){
-     document.getElementById("saveStatus").textContent = "तुमची नोंद यशस्वीरित्या सेव्ह झाली आहे.";
-     document.getElementById("saveStatus").style.color = "#15803d";
-   } else {
-     document.getElementById("saveStatus").textContent = "सूचना: " + (data.message || "नोंद सेव्ह करताना अडचण आली.");
-     document.getElementById("saveStatus").style.color = "#dc2626";
-   }
- })
- .catch(err => {
-   document.getElementById("saveStatus").textContent = "नेटवर्क अडचण आल्यामुळे डेटा सेव्ह झाला नसेल. कृपया Admin शी संपर्क साधा.";
-   document.getElementById("saveStatus").style.color = "#dc2626";
- });
-}
-
-function startTest(){
-  if(testStarted || finished) return;
-
-  const inputId = document.getElementById("regIdInput").value.trim();
-  if(!inputId){
-    alert("कृपया परीक्षा सुरू करण्यापूर्वी तुमचा Registration ID टाका!");
+  if (!nameVal) {
+    err.innerText = "कृपया तुमचे पूर्ण नाव टाका.";
+    err.style.display = "block";
+    document.getElementById("studentNameInput").focus();
     return;
   }
-  studentRegId = inputId;
-  localStorage.setItem("regId", studentRegId);
+  if (!/^[6-9]\d{9}$/.test(mobileVal)) {
+    err.innerText = "कृपया योग्य 10 अंकी मोबाईल नंबर टाका.";
+    err.style.display = "block";
+    document.getElementById("studentMobileInput").focus();
+    return;
+  }
 
-  testStarted = true;
+  err.style.display = "none";
+  studentName = nameVal;
+  studentMobile = mobileVal;
+  localStorage.setItem("studentName", studentName);
+  localStorage.setItem("studentMobile", studentMobile);
+
   document.getElementById("instructions").style.display = "none";
   document.getElementById("exam").style.display = "grid";
 
-  current = 0;
+  currentFilter = "All";
+  filteredIndices = questions.map((_, i) => i);
+  currentPos = 0;
   visited[0] = true;
-  timeLeft = 180 * 60;
-  document.getElementById("timer").textContent = "Time Left: " + fmt(timeLeft);
 
-  render();
+  renderQuestion();
+  renderPalette();
+  startTimer();
+}
 
-  timerHandle = setInterval(()=>{
-    if(finished) return;
+function startTimer() {
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
     timeLeft--;
-    document.getElementById("timer").textContent = "Time Left: " + fmt(Math.max(0, timeLeft));
-    if(timeLeft <= 0){
-      timeLeft = 0;
-      document.getElementById("timer").textContent = "Time Left: 00:00";
-      finish();
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      submitTest();
     }
   }, 1000);
 }
 
-window.addEventListener("beforeunload", e => {
-  if (testStarted && !finished) {
-    e.preventDefault();
-    e.returnValue = "";
+function updateTimerDisplay() {
+  const mins = Math.floor(Math.max(timeLeft, 0) / 60);
+  const secs = Math.max(timeLeft, 0) % 60;
+  document.getElementById("timer").innerText =
+    `Time Left: ${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+function setFilter(subject, btn) {
+  currentFilter = subject;
+  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+
+  if (subject === "All") {
+    filteredIndices = questions.map((_, i) => i);
+  } else {
+    filteredIndices = questions
+      .map((q, i) => (q[0] === subject ? i : -1))
+      .filter(i => i !== -1);
   }
-});
+  currentPos = 0;
+  visited[filteredIndices[0]] = true;
+  renderQuestion();
+  renderPalette();
+}
+
+function renderQuestion() {
+  const qIndex = filteredIndices[currentPos];
+  const [subject, text, opts] = questions[qIndex];
+  const marks = subject === "Mathematics" ? 2 : 1;
+
+  visited[qIndex] = true;
+
+  document.getElementById("meta").innerHTML =
+    `<span style="color:#475569;font-size:14px;"><b>${subject}</b> | Question ${qIndex + 1} of ${questions.length} | Marks: +${marks}</span>`;
+  document.getElementById("question").innerText = text;
+
+  const optsContainer = document.getElementById("options");
+  optsContainer.innerHTML = "";
+  const letters = ["A", "B", "C", "D"];
+
+  opts.forEach((optText, i) => {
+    const label = document.createElement("div");
+    label.className = "option" + (answers[qIndex] === i ? " selected" : "");
+    label.innerHTML = `<b>${letters[i]}.</b> ${optText}`;
+    label.onclick = () => selectOption(qIndex, i);
+    optsContainer.appendChild(label);
+  });
+
+  renderPalette();
+}
+
+function selectOption(qIndex, optionIndex) {
+  answers[qIndex] = optionIndex;
+  renderQuestion();
+}
+
+function clearAnswer() {
+  const qIndex = filteredIndices[currentPos];
+  answers[qIndex] = null;
+  renderQuestion();
+}
+
+function markReview() {
+  const qIndex = filteredIndices[currentPos];
+  marked[qIndex] = !marked[qIndex];
+  if (currentPos < filteredIndices.length - 1) {
+    currentPos++;
+  }
+  renderQuestion();
+}
+
+function previous() {
+  if (currentPos > 0) {
+    currentPos--;
+    renderQuestion();
+  }
+}
+
+function next() {
+  if (currentPos < filteredIndices.length - 1) {
+    currentPos++;
+    renderQuestion();
+  }
+}
+
+function renderPalette() {
+  const palette = document.getElementById("palette");
+  palette.innerHTML = "";
+  const currentQIndex = filteredIndices[currentPos];
+
+  filteredIndices.forEach(qIndex => {
+    const btn = document.createElement("button");
+    btn.className = "pbtn";
+    btn.innerText = qIndex + 1;
+
+    const isAnswered = answers[qIndex] !== null;
+    const isMarked = marked[qIndex];
+    const isVisited = visited[qIndex];
+
+    if (isAnswered && isMarked) {
+      btn.classList.add("answeredreview");
+    } else if (isMarked) {
+      btn.classList.add("review");
+    } else if (isAnswered) {
+      btn.classList.add("answered");
+    } else if (isVisited) {
+      btn.classList.add("notanswered");
+    }
+
+    if (qIndex === currentQIndex) {
+      btn.classList.add("current");
+    }
+
+    btn.onclick = () => {
+      currentPos = filteredIndices.indexOf(qIndex);
+      renderQuestion();
+    };
+    palette.appendChild(btn);
+  });
+
+  updateCounts();
+}
+
+function updateCounts() {
+  const answeredCount = answers.filter(a => a !== null).length;
+  const markedCount = marked.filter(Boolean).length;
+  const unattemptedCount = questions.length - answeredCount;
+  document.getElementById("counts").innerHTML =
+    `<small>Answered: <b>${answeredCount}</b> | Unanswered: <b>${unattemptedCount}</b> | Marked: <b>${markedCount}</b></small>`;
+}
+
+function confirmSubmit() {
+  if (confirm("तुम्हाला नक्की परीक्षा सबमिट करायची आहे का?")) {
+    submitTest();
+  }
+}
+
+function calculateResult() {
+  let physics = 0, chemistry = 0, maths = 0;
+  let correct = 0, wrong = 0, unattempted = 0;
+
+  questions.forEach((q, i) => {
+    const subject = q[0];
+    const correctAns = q[3];
+    const userAns = answers[i];
+
+    if (userAns === null) {
+      unattempted++;
+      return;
+    }
+
+    if (userAns === correctAns) {
+      correct++;
+      if (subject === "Physics") physics += 1;
+      else if (subject === "Chemistry") chemistry += 1;
+      else if (subject === "Mathematics") maths += 2;
+    } else {
+      wrong++;
+    }
+  });
+
+  const totalScore = physics + chemistry + maths;
+  const percentage = ((totalScore / 200) * 100).toFixed(2);
+
+  return {
+    name: studentName,
+    mobile: studentMobile,
+    physics,
+    chemistry,
+    maths,
+    totalScore,
+    percentage,
+    correct,
+    wrong,
+    unattempted,
+    submittedAt: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+  };
+}
+
+function submitTest() {
+  if (isSubmitted) return;
+  isSubmitted = true;
+  if (timerInterval) clearInterval(timerInterval);
+
+  // रिझल्ट फक्त अंतर्गत मोजला जातो - विद्यार्थ्याला अजिबात दाखवला जात नाही
+  const resultData = calculateResult();
+
+  document.getElementById("exam").style.display = "none";
+  document.getElementById("result").style.display = "block";
+  const statusEl = document.getElementById("saveStatus");
+  statusEl.innerText = "तुमची माहिती सेव्ह होत आहे...";
+
+  // Google Sheet ला रिझल्ट पाठवणे (Text/plain मुळे CORS अडचण येत नाही)
+  fetch(SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(resultData)
+  })
+  .then(() => {
+    statusEl.innerText = "तुमची परीक्षा यशस्वीरित्या सेव्ह झाली आहे.";
+    statusEl.style.color = "#15803d";
+  })
+  .catch(() => {
+    statusEl.innerText = "सबमिट झाले आहे. काही तांत्रिक अडचण आल्यास कृपया अ‍ॅडमिनशी संपर्क साधा.";
+    statusEl.style.color = "#b45309";
+  });
+}
 </script>
 </body>
 </html>
