@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpha Test Series | MHT-CET PCM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
+header{background:#172554;color:white;padding:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.brand{font-size:22px;font-weight:bold}
+.panel{background:white;border:1px solid #dbe3ef;border-radius:10px;padding:18px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+button{border:0;border-radius:6px;padding:10px 12px;font-weight:bold;cursor:pointer}
+.tab{background:#e2e8f0}.tab.active,.blue{background:#2563eb;color:white}
+.purple{background:#7c3aed;color:white}.green{background:#15803d;color:white}
+.red{background:#dc2626;color:white}.gray{background:#e2e8f0}
+.question{font-size:19px;line-height:1.5;font-weight:bold;margin:22px 0}
+.option{display:block;padding:13px;border:1px solid #cbd5e1;border-radius:8px;margin:10px 0;cursor:pointer}
+.option.selected{background:#eff6ff;border-color:#2563eb}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:22px;border-top:1px solid #ddd;padding-top:15px}
+.group{display:flex;gap:7px;flex-wrap:wrap}
+.palette{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-height:360px;overflow-y:auto;padding:4px}
+.pbtn{background:white;border:1px solid #cbd5e1;padding:8px 4px;font-size:13px}
+.answered{background:#16a34a!important;color:white;border-color:#16a34a}
+.notanswered{background:#dc2626!important;color:white;border-color:#dc2626}
+.review{background:#7c3aed!important;color:white;border-radius:12px 12px 5px 5px;border-color:#7c3aed}
+.answeredreview{background:#7c3aed!important;color:white;border:3px solid #16a34a}
+.current{outline:3px solid #93c5fd}
+.legend{font-size:12px;line-height:2;margin-bottom:12px}
+#result{display:none;max-width:700px;margin:40px auto;padding:16px}
+.resultbox{background:white;border:1px solid #4ade80;border-radius:14px;padding:35px 25px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.06)}
+#timer{font-weight:bold;font-size:16px}
+
+/* MHT-CET style exam layout */
+#exam {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+  align-items: start;
+  max-width: 1400px;
+  margin: 20px auto;
+  padding: 15px;
+}
+#questionSection { min-width: 0; }
+#questionPalette {
+  position: sticky;
+  top: 15px;
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  padding: 15px;
+}
+@media (max-width: 768px) {
+  #exam { grid-template-columns: 1fr; }
+  #questionPalette { position: static; order: -1; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="brand">ALPHA TEST SERIES</div>
+    <small>MHT-CET PCM Practice Test</small>
+  </div>
+  <div id="timer">Time Left: 180:00</div>
+</header>
+
+<section id="instructions" style="max-width:900px;margin:25px auto;padding:20px;">
+  <div style="background:white;border:1px solid #dbe3ef;border-radius:14px;padding:25px;">
+    <div style="text-align:center;">
+      <h1 style="color:#1d4ed8;margin-bottom:5px;">ALPHA TEST SERIES</h1>
+      <h2>MHT-CET PCM Mock Test</h2>
+      <p style="color:#15803d;font-weight:bold;">✓ Payment Approved</p>
+      <p>Read the exam details carefully before starting.</p>
+    </div>
+
+    <hr>
+
+    <h2>Exam Details</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+      <div style="background:#eff6ff;padding:16px;border-radius:8px;">
+        <b>Physics</b>
+        <h3>50 Questions</h3>
+        <p>50 Marks</p>
+      </div>
+      <div style="background:#f0fdf4;padding:16px;border-radius:8px;">
+        <b>Chemistry</b>
+        <h3>50 Questions</h3>
+        <p>50 Marks</p>
+      </div>
+      <div style="background:#faf5ff;padding:16px;border-radius:8px;">
+        <b>Mathematics</b>
+        <h3>50 Questions</h3>
+        <p>100 Marks</p>
+      </div>
+    </div>
+
+    <div style="background:#f8fafc;padding:18px;border-radius:8px;margin-top:16px;">
+      <p><b>Total Questions:</b> 150</p>
+      <p><b>Maximum Marks:</b> 200</p>
+      <p><b>Duration:</b> 180 Minutes (3 Hours)</p>
+      <p><b>Question Format:</b> Four options (A, B, C, D)</p>
+    </div>
+
+    <div id="studentInfoContainer" style="margin-top:18px;background:#eff6ff;padding:16px;border-radius:8px;border:1px solid #bfdbfe;">
+      <label for="studentNameInput" style="font-weight:bold;display:block;margin-bottom:6px;">विद्यार्थ्याचे पूर्ण नाव (Full Name):</label>
+      <input type="text" id="studentNameInput" placeholder="उदा. राहुल पाटील" style="width:100%;padding:12px;border:1px solid #93c5fd;border-radius:6px;font-size:16px;margin-bottom:12px;">
+
+      <label for="studentMobileInput" style="font-weight:bold;display:block;margin-bottom:6px;">मोबाईल नंबर (Mobile Number - 10 अंक):</label>
+      <input type="tel" id="studentMobileInput" maxlength="10" placeholder="उदा. 9876543210" style="width:100%;padding:12px;border:1px solid #93c5fd;border-radius:6px;font-size:16px;">
+
+      <p id="infoError" style="color:#dc2626;font-size:13px;margin:8px 0 0;display:none;"></p>
+    </div>
+
+    <h3>Instructions</h3>
+    <ul style="line-height:1.9;">
+      <li>Each question has four options.</li>
+      <li>Physics and Chemistry carry 1 mark per question.</li>
+      <li>Mathematics carries 2 marks per question.</li>
+      <li>The timer starts only after you click Start Test.</li>
+      <li>Submit your test before the timer reaches zero.</li>
+    </ul>
+
+    <button type="button" onclick="startTest()"
+      style="width:100%;padding:15px;background:#2563eb;color:white;font-size:18px;border-radius:8px;">
+      Start Test
+    </button>
+  </div>
+</section>
+
+<main id="exam" style="display:none;">
+  <section id="questionSection" class="panel">
+    <div class="tabs">
+      <button class="tab active" onclick="setFilter('All',this)">All</button>
+      <button class="tab" onclick="setFilter('Physics',this)">Physics</button>
+      <button class="tab" onclick="setFilter('Chemistry',this)">Chemistry</button>
+      <button class="tab" onclick="setFilter('Mathematics',this)">Mathematics</button>
+    </div>
+
+    <div id="meta"></div>
+    <div id="question" class="question"></div>
+    <div id="options"></div>
+
+    <div class="actions">
+      <div class="group">
+        <button class="gray" onclick="previous()">Previous</button>
+        <button class="gray" onclick="clearAnswer()">Clear Response</button>
+      </div>
+      <div class="group">
+        <button class="purple" onclick="markReview()">Mark for Review</button>
+        <button class="blue" onclick="next()">Save &amp; Next</button>
+      </div>
+    </div>
+  </section>
+
+  <aside id="questionPalette" class="panel sidebar">
+    <h3>Question Palette</h3>
+
+    <div class="legend">
+      🟩 Answered<br>
+      🟥 Visited but not answered<br>
+      ⬜ Not visited<br>
+      🟪 Marked for review<br>
+      🟪🟩 Answered and marked for review
+    </div>
+
+    <p id="counts"></p>
+    <div id="palette" class="palette"></div>
+
+    <button class="red" style="width:100%;margin-top:18px"
+      onclick="confirmSubmit()">Submit Test</button>
+
+    <p>
+      <small>
+        Physics: 50 × 1 mark<br>
+        Chemistry: 50 × 1 mark<br>
+        Mathematics: 50 × 2 marks<br>
+        Total: 200 marks
+      </small>
+    </p>
+  </aside>
+</main>
+
+<!-- विद्यार्थ्याला फक्त हाच मेसेज दिसेल (Marks/Percentile लपवले आहेत) -->
+<section id="result">
+  <div class="resultbox">
+    <h1 style="color:#15803d;margin-bottom:10px;">✅ Test Submitted Successfully!</h1>
+    <p id="saveStatus" style="font-size:16px;color:#475569;">तुमची माहिती सेव्ह होत आहे...</p>
+    <p style="font-size:19px;color:#1e293b;line-height:1.6;margin:20px 0;">
+      तुमची परीक्षा यशस्वीरित्या सबमिट झाली आहे.<br>
+      <strong>तुमचा Percentile लवकरच ग्रुपमध्ये माहिती पडेल.</strong>
+    </p>
+    <button class="blue" style="margin-top:15px;padding:12px 24px;font-size:16px;" onclick="location.href='index.html'">Return to Home</button>
+  </div>
+</section>
+
+<script>
+// इथे तुमची Google Apps Script ची Web App URL टाका
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyCBmdXL4G8iLBZduSoyzlv1JczlcEn8PFLhrVD4SEe53VWF7mAkFOt8_00OSuBf_9Dfw/exec";
+
+// URL किंवा localStorage मधून नाव आणि मोबाईल नंबर आपोआप घेणे
+const urlParams = new URLSearchParams(window.location.search);
+let studentName = urlParams.get("name") || localStorage.getItem("studentName") || "";
+let studentMobile = urlParams.get("mobile") || localStorage.getItem("studentMobile") || "";
+
+window.addEventListener("DOMContentLoaded", () => {
+  if (studentName) {
+    document.getElementById("studentNameInput").value = studentName;
+  }
+  if (studentMobile) {
+    document.getElementById("studentMobileInput").value = studentMobile;
+  }
+});
+
+const questions = [
+/* PHYSICS: 50 questions */
+["Physics","SI unit of electric charge?",["Ampere","Coulomb","Volt","Ohm"],1,"Charge is measured in coulombs."],
+["Physics","Dimensional formula of force?",["MLT⁻¹","ML²T⁻²","MLT⁻²","M⁰LT⁻²"],2,"Force = mass × acceleration."],
+["Physics","Slope of a velocity-time graph represents:",["Displacement","Acceleration","Speed","Momentum"],1,"The slope gives acceleration."],
+["Physics","Which is a scalar quantity?",["Displacement","Velocity","Force","Work"],3,"Work is a scalar quantity."],
+["Physics","Approximate acceleration due to gravity on Earth?",["4.9","9.8","12.8","19.6"],1,"g is approximately 9.8 m/s²."],
+["Physics","SI unit of power?",["Joule","Newton","Watt","Pascal"],2,"Power is measured in watts."],
+["Physics","In uniform circular motion, which changes continuously?",["Mass","Speed","Velocity","Radius"],2,"Velocity direction changes."],
+["Physics","Work done by centripetal force in uniform circular motion?",["Positive","Negative","Zero","Infinite"],2,"Centripetal force is perpendicular to motion."],
+["Physics","SI unit of frequency?",["Decibel","Hertz","Metre","Second"],1,"Frequency is measured in hertz."],
+["Physics","Energy stored in a capacitor?",["CV","CV²","½CV²","2CV²"],2,"Energy is ½CV²."],
+["Physics","Ohm's law is:",["V=IR","P=VI²","I=VR","R=VI"],0,"Ohm's law: V=IR."],
+["Physics","Two resistors 2 Ω and 3 Ω in series give:",["1.2 Ω","5 Ω","6 Ω","2.5 Ω"],1,"Series resistances add."],
+["Physics","SI unit of magnetic flux?",["Tesla","Weber","Henry","Gauss"],1,"Magnetic flux is measured in webers."],
+["Physics","A transformer works on:",["Self-induction only","Mutual induction","Photoelectric effect","Electrolysis"],1,"A transformer uses mutual induction."],
+["Physics","Speed of light in vacuum approximately:",["3×10⁶","3×10⁸","3×10¹⁰","3×10⁴ m/s"],1,"Light travels at about 3×10⁸ m/s."],
+["Physics","SI unit of capacitance?",["Farad","Henry","Weber","Tesla"],0,"Capacitance is measured in farads."],
+["Physics","In a purely resistive AC circuit, voltage and current are:",["90° apart","In phase","180° apart","Unrelated"],1,"They are in phase."],
+["Physics","Blue colour of sky is mainly due to:",["Interference","Diffraction","Rayleigh scattering","Reflection"],2,"Short wavelengths scatter more strongly."],
+["Physics","Focal length of a plane mirror is:",["Zero","One metre","Infinite","−1 m"],2,"A plane mirror has infinite focal length."],
+["Physics","Power of a lens with focal length +0.5 m?",["+0.5 D","+1 D","+2 D","−2 D"],2,"P=1/f=+2 dioptres."],
+["Physics","Photoelectric effect supports the:",["Wave-only model","Particle nature of light","Sound nature","Ether theory"],1,"The effect is explained by photons."],
+["Physics","Energy of a photon is:",["mc²","hν","½mv²","qV²"],1,"Photon energy is hν."],
+["Physics","Number of protons in a nucleus is its:",["Mass number","Atomic number","Neutron number","Valency"],1,"Atomic number equals proton number."],
+["Physics","During one radioactive half-life:",["All nuclei decay","Half the nuclei decay","Mass doubles","Activity becomes zero"],1,"Half of the radioactive nuclei decay."],
+["Physics","A p-type semiconductor is made using a:",["Pentavalent impurity","Trivalent impurity","Noble gas","Pure silicon atom"],1,"Trivalent dopants create holes."],
+["Physics","Majority carriers in n-type semiconductor:",["Holes","Electrons","Protons","Neutrons"],1,"Electrons are majority carriers."],
+["Physics","de Broglie wavelength is:",["p/h","h/p","hp","h+p"],1,"λ=h/p."],
+["Physics","SI unit of pressure:",["Joule","Pascal","Watt","Coulomb"],1,"Pressure is measured in pascals."],
+["Physics","First law of thermodynamics expresses conservation of:",["Charge","Energy","Momentum only","Mass number"],1,"It expresses energy conservation."],
+["Physics","For an ideal gas at constant temperature, PV is:",["Zero","Constant","Increasing","Decreasing"],1,"Boyle's law: PV is constant."],
+["Physics","SI unit of specific heat capacity:",["J kg⁻¹ K⁻¹","J kg K","W m⁻¹","N m⁻²"],0,"Specific heat uses J/(kg K)."],
+["Physics","Small-angle simple pendulum period depends on:",["Mass","Amplitude only","Length and g","Bob material"],2,"T=2π√(L/g)."],
+["Physics","Sound in air consists of:",["Transverse EM waves","Longitudinal mechanical waves","Matter waves","Radio waves"],1,"Sound travels as longitudinal pressure waves."],
+["Physics","Young's modulus has the same unit as:",["Strain","Pressure","Length","Energy"],1,"Strain is dimensionless, so units equal pressure."],
+["Physics","Escape velocity depends on:",["Object mass","Planet mass and radius","Colour","Sound speed"],1,"v=√(2GM/R)."],
+["Physics","Circular orbital speed of a satellite:",["√(GM/r)","GM/r²","2πr²","√(gr²)"],0,"v=√(GM/r)."],
+["Physics","SI unit of angular momentum:",["kg m² s⁻¹","kg m s⁻²","N/m","J/s"],0,"Dimensions are ML²T⁻¹."],
+["Physics","Moment of inertia depends on:",["Only total mass","Mass distribution about axis","Only angular speed","Only torque"],1,"Mass distribution determines moment of inertia."],
+["Physics","Coefficient of friction is:",["Measured in N","Measured in m","Dimensionless","Measured in J"],2,"It is a ratio of forces."],
+["Physics","Impulse equals change in:",["Kinetic energy","Momentum","Power","Density"],1,"Impulse equals change in momentum."],
+["Physics","SI unit of surface tension:",["N/m","N m","Pa s","J/kg"],0,"Surface tension is force per length."],
+["Physics","A convex lens is a:",["Diverging lens","Converging lens","Plane lens","Mirror"],1,"A convex lens converges parallel rays."],
+["Physics","Angle of incidence equals angle of reflection under the law of:",["Refraction","Reflection","Dispersion","Diffraction"],1,"Both angles are measured from the normal."],
+["Physics","In Young's double-slit experiment, fringe width is proportional to:",["Slit separation","Wavelength","Inverse screen distance","Inverse wavelength"],1,"β=λD/d."],
+["Physics","SI unit of inductance:",["Farad","Henry","Weber","Ohm metre"],1,"Inductance is measured in henries."],
+["Physics","RMS voltage for peak voltage V₀ is:",["V₀","V₀/2","V₀/√2","√2V₀"],2,"Vrms=V₀/√2."],
+["Physics","An ideal diode mainly allows current in:",["Both directions equally","One direction","Neither direction","Only at zero voltage"],1,"A diode conducts in forward bias."],
+["Physics","Charge on an electron:",["+1.6×10⁻¹⁹ C","−1.6×10⁻¹⁹ C","Zero","−1.6×10⁻¹⁶ C"],1,"Electron charge is negative."],
+["Physics","Two equal resistors R in parallel have resistance:",["2R","R","R/2","R²"],2,"Equivalent resistance is R/2."],
+["Physics","Inverse-square force between point charges is described by:",["Coulomb's law","Faraday's law","Ohm's law","Hooke's law"],0,"Coulomb's force follows inverse-square dependence."],
+
+/* CHEMISTRY: 50 questions */
+["Chemistry","Particles in one mole approximately:",["6.022×10²³","3×10⁸","9.81","1.6×10⁻¹⁹"],0,"Avogadro's constant is 6.022×10²³ mol⁻¹."],
+["Chemistry","pH of neutral water at 25°C:",["0","5","7","14"],2,"Neutral water has pH 7 at 25°C."],
+["Chemistry","Atomic number of carbon:",["4","6","8","12"],1,"Carbon has six protons."],
+["Chemistry","Bond involving shared electron pairs:",["Ionic","Covalent","Metallic only","Hydrogen only"],1,"Covalent bonds share electron pairs."],
+["Chemistry","Usual oxidation number of oxygen:",["+2","−2","−1","0"],1,"Oxygen is usually −2."],
+["Chemistry","Acid reacting with a reactive metal commonly releases:",["Oxygen","Hydrogen","Nitrogen","Chlorine"],1,"The reaction commonly releases hydrogen gas."],
+["Chemistry","Carbon hybridisation in methane:",["sp","sp²","sp³","dsp²"],2,"Methane carbon is sp³ hybridised."],
+["Chemistry","Which is a noble gas?",["Nitrogen","Oxygen","Argon","Hydrogen"],2,"Argon belongs to Group 18."],
+["Chemistry","Formula of washing soda:",["NaHCO₃","Na₂CO₃·10H₂O","CaCO₃","NaCl"],1,"Washing soda is sodium carbonate decahydrate."],
+["Chemistry","Most electronegative element:",["Oxygen","Chlorine","Fluorine","Nitrogen"],2,"Fluorine is the most electronegative element."],
+["Chemistry","A catalyst increases reaction rate by:",["Increasing ΔG","Lowering activation energy","Changing equilibrium constant","Being consumed"],1,"A catalyst offers a lower-activation-energy pathway."],
+["Chemistry","For an exothermic reaction, ΔH is:",["Positive","Negative","Always zero","Infinite"],1,"Exothermic reactions release heat."],
+["Chemistry","Direct conversion of solid to gas:",["Condensation","Sublimation","Fusion","Freezing"],1,"This process is sublimation."],
+["Chemistry","A colligative property used to determine macromolecule molar mass:",["Osmotic pressure","Colour","Viscosity only","Surface colour"],0,"Osmotic pressure is useful for macromolecules."],
+["Chemistry","Unit of molarity:",["mol kg⁻¹","mol L⁻¹","g mol⁻¹","kg mol⁻¹"],1,"Molarity is moles per litre of solution."],
+["Chemistry","Which solution has highest hydrogen-ion concentration?",["pH 2","pH 5","pH 7","pH 10"],0,"Lower pH means higher hydrogen-ion concentration."],
+["Chemistry","Conjugate base formed when H₂CO₃ loses one proton:",["CO₃²⁻","HCO₃⁻","H₃O⁺","OH⁻"],1,"H₂CO₃ forms HCO₃⁻ after losing H⁺."],
+["Chemistry","Which is an alkali metal?",["Calcium","Sodium","Aluminium","Chlorine"],1,"Sodium is a Group 1 element."],
+["Chemistry","Chief ore of aluminium:",["Haematite","Bauxite","Galena","Cinnabar"],1,"Bauxite is the principal aluminium ore."],
+["Chemistry","Oxidation state of Mn in KMnO₄:",["+2","+4","+6","+7"],3,"Manganese has oxidation state +7."],
+["Chemistry","At the cathode during electrolysis, which occurs?",["Oxidation","Reduction","Combustion","Neutralisation"],1,"Reduction occurs at the cathode."],
+["Chemistry","Standard hydrogen electrode potential is defined as:",["+1 V","−1 V","0 V","+0.76 V"],2,"Its standard potential is defined as zero."],
+["Chemistry","Main constituent of natural gas:",["Ethene","Methane","Ethanol","Carbon monoxide"],1,"Natural gas mainly contains methane."],
+["Chemistry","Functional group of alcohols:",["−CHO","−COOH","−OH","−NH₂"],2,"Alcohols contain the hydroxyl group."],
+["Chemistry","IUPAC name of CH₃COOH:",["Methanoic acid","Ethanoic acid","Propanone","Ethanol"],1,"CH₃COOH is ethanoic acid."],
+["Chemistry","Molecular formula of benzene:",["C₆H₆","C₆H₁₂","C₆H₁₄","C₅H₆"],0,"Benzene is C₆H₆."],
+["Chemistry","Reagent commonly used to identify aldehydes:",["Tollens' reagent","Sodium chloride","Water","Nitrogen"],0,"Aldehydes generally give a silver mirror with Tollens' reagent."],
+["Chemistry","Polymer formed from ethene:",["PVC","Polythene","Nylon-6,6","Teflon"],1,"Ethene forms polyethene by addition polymerisation."],
+["Chemistry","Which is biodegradable?",["PHBV","PVC","Polystyrene","Teflon"],0,"PHBV is a biodegradable polymer."],
+["Chemistry","Transition metals show variable oxidation states partly because of:",["Large size only","Similar ns and (n−1)d orbital energies","No d electrons","Noble-gas configuration"],1,"The orbital energies can be similar."],
+["Chemistry","Which is a halogen?",["Neon","Bromine","Sodium","Magnesium"],1,"Bromine is in Group 17."],
+["Chemistry","Shape of NH₃ molecule:",["Linear","Trigonal planar","Trigonal pyramidal","Octahedral"],2,"A lone pair gives a trigonal-pyramidal shape."],
+["Chemistry","Important intermolecular attraction in water:",["Hydrogen bonding","London forces only","Ionic bonding","Metallic bonding"],0,"Water forms hydrogen bonds."],
+["Chemistry","Gas law relating pressure and volume at constant temperature:",["Charles' law","Boyle's law","Avogadro's law","Faraday's law"],1,"Boyle's law relates pressure and volume."],
+["Chemistry","Reaction rate is change in concentration per:",["Unit time","Unit mass","Unit colour","Unit pressure"],0,"Rate is concentration change per unit time."],
+["Chemistry","Unit of first-order rate constant:",["mol L⁻¹ s⁻¹","s⁻¹","L mol⁻¹ s⁻¹","mol² L⁻²"],1,"First-order rate constants have units of inverse time."],
+["Chemistry","A buffer solution resists changes in:",["Temperature","pH","Density","Volume"],1,"A buffer resists pH changes upon small acid/base addition."],
+["Chemistry","Which gas turns limewater milky?",["Oxygen","Carbon dioxide","Hydrogen","Nitrogen"],1,"CO₂ forms insoluble CaCO₃."],
+["Chemistry","Formula of quicklime:",["Ca(OH)₂","CaO","CaCO₃","CaCl₂"],1,"Quicklime is calcium oxide."],
+["Chemistry","Which orbital has spherical shape?",["s","p","d","f"],0,"s-orbitals are spherical."],
+["Chemistry","Number of sigma bonds in a double bond:",["0","1","2","3"],1,"A double bond has 1 sigma and 1 pi bond."],
+["Chemistry","Unit of molality:",["mol L⁻¹","mol kg⁻¹","g L⁻¹","kg L⁻¹"],1,"Molality is moles of solute per kg of solvent."],
+["Chemistry","Oxidation is defined as:",["Gain of electrons","Loss of electrons","Gain of hydrogen","Loss of oxygen"],1,"OIL RIG: Oxidation is loss of electrons."],
+["Chemistry","Which metal is liquid at room temperature?",["Sodium","Mercury","Copper","Zinc"],1,"Mercury is liquid at room temperature."],
+["Chemistry","Functional group of ketones:",["−CHO","−CO−","−COOH","−OH"],1,"Ketones contain a carbonyl group bonded to two carbons."],
+["Chemistry","Hardness of water is mainly due to salts of:",["Na and K","Ca and Mg","Fe and Cu","Ag and Au"],1,"Calcium and magnesium ions cause hardness."],
+["Chemistry","Chemical symbol of Potassium:",["P","Po","K","Pt"],2,"Potassium is denoted by K."],
+["Chemistry","Which acid is present in vinegar?",["Citric acid","Acetic acid","Tartaric acid","Oxalic acid"],1,"Vinegar contains acetic (ethanoic) acid."],
+["Chemistry","Maximum number of electrons in the L-shell (n=2):",["2","8","18","32"],1,"2n² = 2(4) = 8."],
+["Chemistry","Which type of solid is NaCl?",["Covalent","Ionic","Metallic","Molecular"],1,"NaCl is an ionic crystalline solid."],
+
+/* MATHEMATICS: 50 questions (2 marks each) */
+["Mathematics","Derivative of sin(x) with respect to x:",["−cos(x)","cos(x)","tan(x)","−sin(x)"],1,"d/dx(sin x) = cos x."],
+["Mathematics","Integral of 2x dx:",["x² + C","2x² + C","x + C","x³/3 + C"],0,"∫2x dx = x² + C."],
+["Mathematics","Value of sin²θ + cos²θ:",["0","1","2","−1"],1,"Fundamental trigonometric identity."],
+["Mathematics","Derivative of eˣ:",["x eˣ⁻¹","eˣ","ln(x)","1/eˣ"],1,"d/dx(eˣ) = eˣ."],
+["Mathematics","Value of log₁₀(100):",["1","2","10","100"],1,"10² = 100."],
+["Mathematics","Determinant of [[2, 3], [1, 4]]:",["5","8","11","−5"],0,"2×4 − 3×1 = 5."],
+["Mathematics","Slope of the line y = 3x + 7:",["7","3","−3","1/3"],1,"In y = mx + c, slope is m."],
+["Mathematics","If i = √(−1), then i² equals:",["1","−1","i","0"],1,"By definition, i² = −1."],
+["Mathematics","Value of 5! (5 factorial):",["24","60","120","720"],2,"5×4×3×2×1 = 120."],
+["Mathematics","Sum of angles in a triangle:",["90°","180°","270°","360°"],1,"Interior angles sum to 180°."],
+["Mathematics","If A = {1,2} and B = {2,3}, then A ∩ B is:",["{1,2,3}","{2}","{1}","{3}"],1,"Intersection contains common elements."],
+["Mathematics","Derivative of ln(x) for x > 0:",["x","1/x","eˣ","−1/x²"],1,"d/dx(ln x) = 1/x."],
+["Mathematics","Value of cos(0°):",["0","1","−1","1/2"],1,"cos(0°) = 1."],
+["Mathematics","Value of tan(45°):",["0","1","√3","1/√3"],1,"tan(45°) = 1."],
+["Mathematics","Limit of (sin x)/x as x → 0:",["0","1","∞","−1"],1,"Standard trigonometric limit."],
+["Mathematics","Distance between (0,0) and (3,4):",["5","7","1","25"],0,"√(3² + 4²) = 5."],
+["Mathematics","Midpoint of (2,4) and (6,8):",["(4,6)","(8,12)","(2,2)","(3,5)"],0,"Average of coordinates."],
+["Mathematics","Order of the matrix [[1,2,3],[4,5,6]]:",["3×2","2×3","2×2","3×3"],1,"2 rows and 3 columns."],
+["Mathematics","Probability of getting a head in one fair coin toss:",["0","1/4","1/2","1"],2,"1 favorable outcome out of 2."],
+["Mathematics","Sum of first 10 natural numbers:",["45","50","55","60"],2,"n(n+1)/2 = 10×11/2 = 55."],
+["Mathematics","Roots of x² − 5x + 6 = 0:",["1, 6","2, 3","−2, −3","−1, 6"],1,"(x−2)(x−3)=0."],
+["Mathematics","Value of C(5,2):",["5","10","20","25"],1,"5!/(2!3!) = 10."],
+["Mathematics","Value of P(4,2):",["6","12","16","24"],1,"4×3 = 12."],
+["Mathematics","Derivative of x³:",["x²","3x²","3x","x⁴/4"],1,"Power rule: n xⁿ⁻¹."],
+["Mathematics","Integral of cos(x) dx:",["sin(x) + C","−sin(x) + C","cos(x) + C","tan(x) + C"],0,"∫cos x dx = sin x + C."],
+["Mathematics","Equation of circle with center (0,0) and radius r:",["x + y = r","x² + y² = r²","x² − y² = r²","xy = r²"],1,"Standard form of circle equation."],
+["Mathematics","If two lines are perpendicular, product of their slopes is:",["1","0","−1","∞"],2,"m₁m₂ = −1."],
+["Mathematics","Number of sides of a hexagon:",["5","6","7","8"],1,"Hexagon has 6 sides."],
+["Mathematics","Value of sin(90°):",["0","1","−1","1/2"],1,"sin(90°) = 1."],
+["Mathematics","If f(x) = 2x + 3, then f(4) equals:",["8","10","11","14"],2,"2(4)+3 = 11."],
+["Mathematics","A matrix equal to its transpose is called:",["Skew-symmetric","Symmetric","Identity","Singular"],1,"Aᵀ = A defines a symmetric matrix."],
+["Mathematics","If det(A) = 0, matrix A is called:",["Identity","Non-singular","Singular","Diagonal"],2,"Zero determinant means singular."],
+["Mathematics","Dot product of two perpendicular vectors:",["1","−1","0","∞"],2,"cos(90°) = 0."],
+["Mathematics","Cross product of a vector with itself:",["1","0 vector","Unit vector","2A"],1,"sin(0°) = 0."],
+["Mathematics","Magnitude of vector 3i + 4j:",["5","7","12","25"],0,"√(3² + 4²) = 5."],
+["Mathematics","Derivative of a constant:",["1","0","x","c"],1,"Constant has zero rate of change."],
+["Mathematics","Integral of (1/x) dx:",["ln|x| + C","x²/2 + C","−1/x² + C","eˣ + C"],0,"Standard logarithm integral."],
+["Mathematics","Value of 2⁵:",["16","25","32","64"],2,"2×2×2×2×2 = 32."],
+["Mathematics","Area of a circle of radius r:",["2πr","πr²","πr","4πr²"],1,"Area = πr²."],
+["Mathematics","Circumference of a circle of radius r:",["πr²","2πr","πd²","4πr"],1,"Circumference = 2πr."],
+["Mathematics","If P(A) = 0.3, then P(A') is:",["0.3","0.6","0.7","1.3"],2,"1 − 0.3 = 0.7."],
+["Mathematics","Mean of 2, 4, 6, 8, 10:",["5","6","7","8"],1,"30 / 5 = 6."],
+["Mathematics","Median of 3, 7, 9, 12, 15:",["7","9","12","10"],1,"Middle value is 9."],
+["Mathematics","Next term of AP: 2, 5, 8, 11, ...:",["13","14","15","16"],1,"Common difference is 3."],
+["Mathematics","Next term of GP: 2, 6, 18, ...:",["36","54","48","72"],1,"Common ratio is 3."],
+["Mathematics","Value of √144:",["10","11","12","14"],2,"12×12 = 144."],
+["Mathematics","Degree of polynomial 4x³ + 2x² − x + 5:",["1","2","3","4"],2,"Highest power of x is 3."],
+["Mathematics","Solution of 2x − 6 = 0:",["2","3","4","6"],1,"2x = 6 ⇒ x = 3."],
+["Mathematics","Value of cos(60°):",["0","1/2","√3/2","1"],1,"cos(60°) = 1/2."],
+["Mathematics","Derivative of tan(x):",["sec(x)","sec²(x)","cot(x)","−cosec²(x)"],1,"d/dx(tan x) = sec²x."]
+];
+
+let currentFilter = "All";
+let filteredIndices = questions.map((_, i) => i);
+let currentPos = 0; // position inside filteredIndices
+let answers = new Array(questions.length).fill(null);
+let visited = new Array(questions.length).fill(false);
+let marked = new Array(questions.length).fill(false);
+let timerInterval = null;
+let timeLeft = 180 * 60; // 180 minutes in seconds
+let isSubmitted = false;
+
+function startTest() {
+  const nameVal = document.getElementById("studentNameInput").value.trim();
+  const mobileVal = document.getElementById("studentMobileInput").value.replace(/\D/g, "").trim();
+  const err = document.getElementById("infoError");
+
+  if (!nameVal) {
+    err.innerText = "कृपया तुमचे पूर्ण नाव टाका.";
+    err.style.display = "block";
+    document.getElementById("studentNameInput").focus();
+    return;
+  }
+  if (!/^[6-9]\d{9}$/.test(mobileVal)) {
+    err.innerText = "कृपया योग्य 10 अंकी मोबाईल नंबर टाका.";
+    err.style.display = "block";
+    document.getElementById("studentMobileInput").focus();
+    return;
+  }
+
+  err.style.display = "none";
+  studentName = nameVal;
+  studentMobile = mobileVal;
+  localStorage.setItem("studentName", studentName);
+  localStorage.setItem("studentMobile", studentMobile);
+
+  document.getElementById("instructions").style.display = "none";
+  document.getElementById("exam").style.display = "grid";
+
+  currentFilter = "All";
+  filteredIndices = questions.map((_, i) => i);
+  currentPos = 0;
+  visited[0] = true;
+
+  renderQuestion();
+  renderPalette();
+  startTimer();
+}
+
+function startTimer() {
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      submitTest();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const mins = Math.floor(Math.max(timeLeft, 0) / 60);
+  const secs = Math.max(timeLeft, 0) % 60;
+  document.getElementById("timer").innerText =
+    `Time Left: ${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+function setFilter(subject, btn) {
+  currentFilter = subject;
+  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+
+  if (subject === "All") {
+    filteredIndices = questions.map((_, i) => i);
+  } else {
+    filteredIndices = questions
+      .map((q, i) => (q[0] === subject ? i : -1))
+      .filter(i => i !== -1);
+  }
+  currentPos = 0;
+  visited[filteredIndices[0]] = true;
+  renderQuestion();
+  renderPalette();
+}
+
+function renderQuestion() {
+  const qIndex = filteredIndices[currentPos];
+  const [subject, text, opts] = questions[qIndex];
+  const marks = subject === "Mathematics" ? 2 : 1;
+
+  visited[qIndex] = true;
+
+  document.getElementById("meta").innerHTML =
+    `<span style="color:#475569;font-size:14px;"><b>${subject}</b> | Question ${qIndex + 1} of ${questions.length} | Marks: +${marks}</span>`;
+  document.getElementById("question").innerText = text;
+
+  const optsContainer = document.getElementById("options");
+  optsContainer.innerHTML = "";
+  const letters = ["A", "B", "C", "D"];
+
+  opts.forEach((optText, i) => {
+    const label = document.createElement("div");
+    label.className = "option" + (answers[qIndex] === i ? " selected" : "");
+    label.innerHTML = `<b>${letters[i]}.</b> ${optText}`;
+    label.onclick = () => selectOption(qIndex, i);
+    optsContainer.appendChild(label);
+  });
+
+  renderPalette();
+}
+
+function selectOption(qIndex, optionIndex) {
+  answers[qIndex] = optionIndex;
+  renderQuestion();
+}
+
+function clearAnswer() {
+  const qIndex = filteredIndices[currentPos];
+  answers[qIndex] = null;
+  renderQuestion();
+}
+
+function markReview() {
+  const qIndex = filteredIndices[currentPos];
+  marked[qIndex] = !marked[qIndex];
+  if (currentPos < filteredIndices.length - 1) {
+    currentPos++;
+  }
+  renderQuestion();
+}
+
+function previous() {
+  if (currentPos > 0) {
+    currentPos--;
+    renderQuestion();
+  }
+}
+
+function next() {
+  if (currentPos < filteredIndices.length - 1) {
+    currentPos++;
+    renderQuestion();
+  }
+}
+
+function renderPalette() {
+  const palette = document.getElementById("palette");
+  palette.innerHTML = "";
+  const currentQIndex = filteredIndices[currentPos];
+
+  filteredIndices.forEach(qIndex => {
+    const btn = document.createElement("button");
+    btn.className = "pbtn";
+    btn.innerText = qIndex + 1;
+
+    const isAnswered = answers[qIndex] !== null;
+    const isMarked = marked[qIndex];
+    const isVisited = visited[qIndex];
+
+    if (isAnswered && isMarked) {
+      btn.classList.add("answeredreview");
+    } else if (isMarked) {
+      btn.classList.add("review");
+    } else if (isAnswered) {
+      btn.classList.add("answered");
+    } else if (isVisited) {
+      btn.classList.add("notanswered");
+    }
+
+    if (qIndex === currentQIndex) {
+      btn.classList.add("current");
+    }
+
+    btn.onclick = () => {
+      currentPos = filteredIndices.indexOf(qIndex);
+      renderQuestion();
+    };
+    palette.appendChild(btn);
+  });
+
+  updateCounts();
+}
+
+function updateCounts() {
+  const answeredCount = answers.filter(a => a !== null).length;
+  const markedCount = marked.filter(Boolean).length;
+  const unattemptedCount = questions.length - answeredCount;
+  document.getElementById("counts").innerHTML =
+    `<small>Answered: <b>${answeredCount}</b> | Unanswered: <b>${unattemptedCount}</b> | Marked: <b>${markedCount}</b></small>`;
+}
+
+function confirmSubmit() {
+  if (confirm("तुम्हाला नक्की परीक्षा सबमिट करायची आहे का?")) {
+    submitTest();
+  }
+}
+
+function calculateResult() {
+  let physics = 0, chemistry = 0, maths = 0;
+  let correct = 0, wrong = 0, unattempted = 0;
+
+  questions.forEach((q, i) => {
+    const subject = q[0];
+    const correctAns = q[3];
+    const userAns = answers[i];
+
+    if (userAns === null) {
+      unattempted++;
+      return;
+    }
+
+    if (userAns === correctAns) {
+      correct++;
+      if (subject === "Physics") physics += 1;
+      else if (subject === "Chemistry") chemistry += 1;
+      else if (subject === "Mathematics") maths += 2;
+    } else {
+      wrong++;
+    }
+  });
+
+  const totalScore = physics + chemistry + maths;
+  const percentage = ((totalScore / 200) * 100).toFixed(2);
+
+  return {
+    name: studentName,
+    mobile: studentMobile,
+    physics,
+    chemistry,
+    maths,
+    totalScore,
+    percentage,
+    correct,
+    wrong,
+    unattempted,
+    submittedAt: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+  };
+}
+
+function submitTest() {
+  if (isSubmitted) return;
+  isSubmitted = true;
+  if (timerInterval) clearInterval(timerInterval);
+
+  // रिझल्ट फक्त अंतर्गत मोजला जातो - विद्यार्थ्याला अजिबात दाखवला जात नाही
+  const resultData = calculateResult();
+
+  document.getElementById("exam").style.display = "none";
+  document.getElementById("result").style.display = "block";
+  const statusEl = document.getElementById("saveStatus");
+  statusEl.innerText = "तुमची माहिती सेव्ह होत आहे...";
+
+  // Google Sheet ला रिझल्ट पाठवणे (Text/plain मुळे CORS अडचण येत नाही)
+  fetch(SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(resultData)
+  })
+  .then(() => {
+    statusEl.innerText = "तुमची परीक्षा यशस्वीरित्या सेव्ह झाली आहे.";
+    statusEl.style.color = "#15803d";
+  })
+  .catch(() => {
+    statusEl.innerText = "सबमिट झाले आहे. काही तांत्रिक अडचण आल्यास कृपया अ‍ॅडमिनशी संपर्क साधा.";
+    statusEl.style.color = "#b45309";
+  });
+}
+</script>
+</body>
+</html>
